@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Event Check-In</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f5f6fa;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #2d6cdf;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1b4fbf;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background: #fff;
+            width: 380px;
+            margin: 8% auto;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🎉 Upcoming Online Events</h1>
+
+    <div class="container">
+
+        <!-- 1 -->
+        <div class="card">
+            <img src="https://picsum.photos/300/200?1">
+            <div class="card-body">
+                <h3>Tech Innovation Summit</h3>
+                <p><b>Date:</b> Dec 10, 2025</p>
+                <p><b>Time:</b> 10:00 AM - 12:00 PM</p>
+                <p><b>Venue:</b> Online (Zoom)</p>
+                <button onclick="openCheckIn('Tech Innovation Summit','Dec 10, 2025','10:00 AM - 12:00 PM')">Check
+                    In</button>
+            </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="card">
+            <img src="https://picsum.photos/300/200?2">
+            <div class="card-body">
+                <h3>Digital Marketing Workshop</h3>
+                <p><b>Date:</b> Dec 11, 2025</p>
+                <p><b>Time:</b> 2:00 PM - 4:00 PM</p>
+                <p><b>Venue:</b> Online (Zoom)</p>
+                <button onclick="openCheckIn('Digital Marketing Workshop','Dec 11, 2025','2:00 PM - 4:00 PM')">Check
+                    In</button>
+            </div>
+        </div>
+
+        <!-- 3 -->
+        <div class="card">
+            <img src="https://picsum.photos/300/200?3">
+            <div class="card-body">
+                <h3>Leadership & Team Building</h3>
+                <p><b>Date:</b> Dec 12, 2025</p>
+                <p><b>Time:</b> 9:00 AM - 11:00 AM</p>
+                <p><b>Venue:</b> Online (Google Meet)</p>
+                <button onclick="openCheckIn('Leadership & Team Building','Dec 12, 2025','9:00 AM - 11:00 AM')">Check
+                    In</button>
+            </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="card">
+            <img src="https://picsum.photos/300/200?4">
+            <div class="card-body">
+                <h3>AI & Machine Learning Bootcamp</h3>
+                <p><b>Date:</b> Dec 14, 2025</p>
+                <p><b>Time:</b> 1:00 PM - 3:00 PM</p>
+                <p><b>Venue:</b> Online (Zoom)</p>
+                <button onclick="openCheckIn('AI & Machine Learning Bootcamp','Dec 14, 2025','1:00 PM - 3:00 PM')">Check
+                    In</button>
+            </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="card">
+            <img src="https://picsum.photos/300/200?5">
+            <div class="card-body">
+                <h3>Entrepreneurship Talk</h3>
+                <p><b>Date:</b> Dec 15, 2025</p>
+                <p><b>Time:</b> 5:00 PM - 6:30 PM</p>
+                <p><b>Venue:</b> Online (Zoom)</p>
+                <button onclick="openCheckIn('Entrepreneurship Talk','Dec 15, 2025','5:00 PM - 6:30 PM')">Check
+                    In</button>
+            </div>
+        </div>
+
+        <!-- 6 -->
+        <div class="card">
+            <img src="https://picsum.photos/300/200?6">
+            <div class="card-body">
+                <h3>UI/UX Design Conference</h3>
+                <p><b>Date:</b> Dec 16, 2025</p>
+                <p><b>Time:</b> 7:00 PM - 9:00 PM</p>
+                <p><b>Venue:</b> Online (Google Meet)</p>
+                <button onclick="openCheckIn('UI/UX Design Conference','Dec 16, 2025','7:00 PM - 9:00 PM')">Check
+                    In</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 id="eventName"></h2>
+            <p id="eventInfo"></p>
+            <div id="qrcode"></div>
+            <button onclick="closeModal()">Close</button>
+        </div>
+    </div>
+
+    <script>
+
+        const BASE_FORM = "https://forms.gle/ZbAGigudnxbHJ4nF7";
+
+        function openCheckIn(name, date, time) {
+
+            document.getElementById("eventName").innerText = name;
+            document.getElementById("eventInfo").innerText = date + " • " + time;
+
+            const qrData = BASE_FORM
+                + "?event=" + encodeURIComponent(name)
+                + "&date=" + encodeURIComponent(date)
+                + "&time=" + encodeURIComponent(time);
+
+            const qr = document.getElementById("qrcode");
+            qr.innerHTML = "";
+
+            new QRCode(qr, {
+                text: qrData,
+                width: 200,
+                height: 200
+            });
+
+            document.getElementById("modal").style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById("modal").style.display = "none";
+        }
+
+    </script>
+
+</body>
+
+</html>
